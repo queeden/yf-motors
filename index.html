@@ -272,7 +272,7 @@
       border: 1px solid var(--border-color);
       border-radius: 12px;
       padding: 11px 14px;
-      font-size: 16px; /* Prevents iOS auto-zoom */
+      font-size: 16px;
       outline: none;
       transition: border-color 0.2s;
     }
@@ -635,30 +635,25 @@
 
       <!-- RIGHT TOP CONTROLS -->
       <div class="nav-controls">
-        <!-- Language Switcher (Always visible in top-right) -->
         <div class="lang-switcher" aria-label="Language">
           <button class="lang-btn active" data-lang="ru">RU</button>
           <button class="lang-btn" data-lang="en">EN</button>
           <button class="lang-btn" data-lang="de">DE</button>
         </div>
 
-        <!-- Theme Toggle -->
         <button class="btn" id="themeToggleBtn" title="Сменить тему">
           <span id="themeIcon">🌙</span>
           <span class="desktop-only" id="themeLabel">Тёмная</span>
         </button>
 
-        <!-- Desktop Auth & Sell -->
         <button class="btn desktop-only" id="openAuthBtn">👤 <span data-i18n="loginBtn">Вход / Регистрация</span></button>
         <button class="btn desktop-only" id="logoutBtn" style="display:none;">🚪 <span id="userLoginLabel"></span></button>
         <button class="btn btn-primary desktop-only" id="openSellBtn">＋ <span data-i18n="postAd">Подать объявление</span></button>
 
-        <!-- Mobile Burger -->
         <button class="btn burger-btn" id="burgerBtn" aria-label="Menu">☰</button>
       </div>
     </div>
 
-    <!-- MOBILE MENU DRAWER -->
     <div class="mobile-drawer" id="mobileDrawer">
       <button class="btn" id="mobileAuthBtn">👤 <span data-i18n="loginBtn">Вход / Регистрация</span></button>
       <button class="btn" id="mobileLogoutBtn" style="display:none;">🚪 <span id="mobileUserLoginLabel"></span></button>
@@ -700,7 +695,7 @@
     <div class="cars-grid" id="carsGrid"></div>
   </main>
 
-  <!-- AUTH MODAL (LOGIN + PASSWORD ONLY, NO EMAIL) -->
+  <!-- AUTH MODAL (ТОЛЬКО ЛОГИН И ПАРОЛЬ, БЕЗ EMAIL) -->
   <div class="modal-backdrop" id="authModal">
     <div class="modal" style="max-width: 420px;">
       <div class="modal-header">
@@ -827,16 +822,10 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ==========================================
-    // 1. SUPABASE CONFIGURATION
-    // ==========================================
     const SUPABASE_URL = 'https://uxddqnvpjeewedvdselw.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_mv0kAQETy6j5WyRNJ70QRg_I5YJnj0A';
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    // ==========================================
-    // 2. TRANSLATIONS (RU / EN / DE)
-    // ==========================================
     const i18n = {
       ru: {
         loginBtn: "Вход / Регистрация",
@@ -1014,9 +1003,6 @@
       }
     ];
 
-    // ==========================================
-    // 3. HELPERS & UI UPDATES
-    // ==========================================
     function showToast(msg) {
       const toast = document.getElementById('toast');
       toast.textContent = msg;
@@ -1074,7 +1060,6 @@
       renderCars();
     }
 
-    // Language buttons
     document.querySelectorAll('.lang-btn').forEach(btn => {
       if (btn.dataset.lang === currentLang) btn.classList.add('active');
       else btn.classList.remove('active');
@@ -1088,7 +1073,6 @@
       });
     });
 
-    // Theme toggle
     const savedTheme = localStorage.getItem('yf_theme') || 'dark';
     document.documentElement.setAttribute('data-theme', savedTheme);
     document.getElementById('themeIcon').textContent = savedTheme === 'light' ? '☀️' : '🌙';
@@ -1102,14 +1086,10 @@
       applyTranslations();
     });
 
-    // Mobile burger
     document.getElementById('burgerBtn').addEventListener('click', () => {
       document.getElementById('mobileDrawer').classList.toggle('open');
     });
 
-    // ==========================================
-    // 4. AUTHENTICATION (LOGIN + PASSWORD ONLY)
-    // ==========================================
     function updateAuthUI() {
       const openAuthBtn = document.getElementById('openAuthBtn');
       const logoutBtn = document.getElementById('logoutBtn');
@@ -1138,3 +1118,303 @@
     document.getElementById('tabLogin').addEventListener('click', () => {
       authMode = 'login';
       document.getElementById('tabLogin').classList.add('active');
+      document.getElementById('tabRegister').classList.remove('active');
+      applyTranslations();
+    });
+
+    document.getElementById('tabRegister').addEventListener('click', () => {
+      authMode = 'register';
+      document.getElementById('tabRegister').classList.add('active');
+      document.getElementById('tabLogin').classList.remove('active');
+      applyTranslations();
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const rawLogin = document.getElementById('authLoginInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const techEmail = loginToTechnicalEmail(rawLogin);
+
+      if (authMode === 'register') {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email: techEmail,
+          password,
+          options: {
+            data: { login: rawLogin }
+          }
+        });
+
+        if (error) {
+          showToast('Ошибка регистрации: ' + error.message);
+          return;
+        }
+
+        currentUser = data.user;
+        updateAuthUI();
+        closeModal('authModal');
+        showToast(i18n[currentLang].welcomeMsg);
+      } else {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({
+          email: techEmail,
+          password
+        });
+
+        if (error) {
+          showToast('Ошибка входа: неверный логин или пароль');
+          return;
+        }
+
+        currentUser = data.user;
+        updateAuthUI();
+        closeModal('authModal');
+        showToast(`${i18n[currentLang].welcomeMsg} (${rawLogin})`);
+      }
+    });
+
+    async function handleLogout() {
+      await supabaseClient.auth.signOut();
+      currentUser = null;
+      updateAuthUI();
+      document.getElementById('mobileDrawer').classList.remove('open');
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+    document.getElementById('mobileLogoutBtn').addEventListener('click', handleLogout);
+
+    async function loadCars() {
+      const { data, error } = await supabaseClient
+        .from('cars')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (!error && data && data.length > 0) {
+        allCars = data;
+      } else {
+        allCars = [...fallbackCars];
+      }
+      renderCars();
+    }
+
+    function handleOpenSell() {
+      if (!currentUser) {
+        showToast(i18n[currentLang].needAuth);
+        openModal('authModal');
+        return;
+      }
+      openModal('sellModal');
+    }
+
+    document.getElementById('openSellBtn').addEventListener('click', handleOpenSell);
+    document.getElementById('mobileSellBtn').addEventListener('click', handleOpenSell);
+    document.getElementById('heroSellBtn').addEventListener('click', handleOpenSell);
+
+    document.getElementById('carPhotos').addEventListener('change', (e) => {
+      selectedFiles = Array.from(e.target.files || []);
+      const strip = document.getElementById('photoPreview');
+      strip.innerHTML = '';
+      selectedFiles.forEach(file => {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        strip.appendChild(img);
+      });
+    });
+
+    document.getElementById('sellForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const btn = document.getElementById('publishBtn');
+      btn.disabled = true;
+
+      const brand = document.getElementById('carBrand').value.trim();
+      const model = document.getElementById('carModel').value.trim();
+      const year = Number(document.getElementById('carYear').value);
+      const price = Number(document.getElementById('carPrice').value);
+      const mileage = Number(document.getElementById('carMileage').value);
+      const city = document.getElementById('carCity').value.trim();
+      const fuel = document.getElementById('carFuel').value;
+      const transmission = document.getElementById('carTrans').value;
+      const description = document.getElementById('carDesc').value.trim();
+      const sellerName = getDisplayLogin(currentUser);
+
+      const uploadedUrls = [];
+      for (const file of selectedFiles) {
+        const ext = file.name.split('.').pop();
+        const path = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+        const { error: upErr } = await supabaseClient.storage
+          .from('car-photos')
+          .upload(path, file);
+
+        if (!upErr) {
+          const { data: pub } = supabaseClient.storage.from('car-photos').getPublicUrl(path);
+          if (pub && pub.publicUrl) uploadedUrls.push(pub.publicUrl);
+        }
+      }
+
+      if (uploadedUrls.length === 0) {
+        uploadedUrls.push('https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1000&q=80');
+      }
+
+      const newCar = {
+        user_id: currentUser.id,
+        title: `${brand} ${model}`,
+        brand,
+        model,
+        year,
+        price,
+        mileage,
+        fuel,
+        transmission,
+        city,
+        description,
+        images: uploadedUrls,
+        seller_name: sellerName
+      };
+
+      const { error } = await supabaseClient.from('cars').insert([newCar]);
+      btn.disabled = false;
+
+      if (error) {
+        showToast('Ошибка сохранения: ' + error.message);
+        return;
+      }
+
+      document.getElementById('sellForm').reset();
+      document.getElementById('photoPreview').innerHTML = '';
+      selectedFiles = [];
+      closeModal('sellModal');
+      showToast(i18n[currentLang].adPublished);
+      loadCars();
+    });
+
+    function renderCars() {
+      const grid = document.getElementById('carsGrid');
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fuel = document.getElementById('fuelFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+      const dict = i18n[currentLang];
+
+      let list = allCars.filter(car => {
+        const matchText =
+          (car.title || '').toLowerCase().includes(query) ||
+          (car.city || '').toLowerCase().includes(query) ||
+          (car.brand || '').toLowerCase().includes(query);
+        const matchFuel = !fuel || car.fuel === fuel;
+        return matchText && matchFuel;
+      });
+
+      if (sort === 'price_asc') list.sort((a, b) => a.price - b.price);
+      if (sort === 'price_desc') list.sort((a, b) => b.price - a.price);
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column: 1/-1;">${dict.noCars}</div>`;
+        return;
+      }
+
+      grid.innerHTML = '';
+      list.forEach(car => {
+        const imgs = Array.isArray(car.images) && car.images.length
+          ? car.images
+          : ['https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1000&q=80'];
+
+        const card = document.createElement('article');
+        card.className = 'car-card';
+        card.innerHTML = `
+          <div class="car-img-wrap">
+            <img src="${imgs[0]}" alt="${car.title}" loading="lazy" />
+            <span class="car-price-badge">€ ${Number(car.price).toLocaleString()}</span>
+            <span class="photo-count">📷 ${imgs.length}</span>
+          </div>
+          <div class="car-body">
+            <h3 class="car-title">${car.title} (${car.year})</h3>
+            <div class="car-specs">
+              <span class="spec-tag">🛣️ ${Number(car.mileage).toLocaleString()} ${dict.km}</span>
+              <span class="spec-tag">⛽ ${car.fuel}</span>
+              <span class="spec-tag">⚙️ ${car.transmission}</span>
+              <span class="spec-tag">📍 ${car.city}</span>
+            </div>
+            <p class="car-desc">${car.description || ''}</p>
+            <div class="car-footer">
+              <span>👤 ${car.seller_name || 'User'}</span>
+              <span>→</span>
+            </div>
+          </div>
+        `;
+        card.addEventListener('click', () => openCarDetail(car));
+        grid.appendChild(card);
+      });
+    }
+
+    function openCarDetail(car) {
+      const dict = i18n[currentLang];
+      const imgs = Array.isArray(car.images) && car.images.length
+        ? car.images
+        : ['https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1000&q=80'];
+
+      document.getElementById('detailTitle').textContent = `${car.title} (${car.year})`;
+      document.getElementById('detailPrice').textContent = `€ ${Number(car.price).toLocaleString()}`;
+      document.getElementById('detailDesc').textContent = car.description || '';
+      document.getElementById('detailSeller').textContent = `${dict.seller}: ${car.seller_name || 'User'} • ${car.city}`;
+
+      document.getElementById('detailSpecs').innerHTML = `
+        <span class="spec-tag">📅 ${car.year}</span>
+        <span class="spec-tag">🛣️ ${Number(car.mileage).toLocaleString()} ${dict.km}</span>
+        <span class="spec-tag">⛽ ${car.fuel}</span>
+        <span class="spec-tag">⚙️ ${car.transmission}</span>
+      `;
+
+      const mainImg = document.getElementById('detailMainImg');
+      const thumbs = document.getElementById('detailThumbs');
+      mainImg.src = imgs[0];
+      thumbs.innerHTML = '';
+
+      imgs.forEach((src, idx) => {
+        const t = document.createElement('img');
+        t.src = src;
+        if (idx === 0) t.classList.add('active');
+        t.addEventListener('click', () => {
+          mainImg.src = src;
+          thumbs.querySelectorAll('img').forEach(i => i.classList.remove('active'));
+          t.classList.add('active');
+        });
+        thumbs.appendChild(t);
+      });
+
+      const delBtn = document.getElementById('deleteCarBtn');
+      if (currentUser && car.user_id === currentUser.id) {
+        delBtn.style.display = 'inline-flex';
+        delBtn.onclick = async () => {
+          const { error } = await supabaseClient.from('cars').delete().eq('id', car.id);
+          if (!error) {
+            closeModal('detailModal');
+            showToast(dict.adDeleted);
+            loadCars();
+          }
+        };
+      } else {
+        delBtn.style.display = 'none';
+      }
+
+      openModal('detailModal');
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderCars);
+    document.getElementById('fuelFilter').addEventListener('change', renderCars);
+    document.getElementById('sortFilter').addEventListener('change', renderCars);
+    document.getElementById('resetFiltersBtn').addEventListener('click', () => {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('fuelFilter').value = '';
+      document.getElementById('sortFilter').value = 'newest';
+      renderCars();
+    });
+
+    (async function init() {
+      const { data } = await supabaseClient.auth.getSession();
+      currentUser = data?.session?.user || null;
+      updateAuthUI();
+      applyTranslations();
+      await loadCars();
+    })();
+  </script>
+</body>
+</html>
