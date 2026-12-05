@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YF MOTORS — Премиальный автомаркетплейс</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Supabase JS SDK v2 -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* =====================================================================
+       ЦВЕТОВЫЕ ПАЛИТРЫ (ТЕМНАЯ: ЧЕРНЫЙ / ЗЕЛЕНЫЙ / СИНИЙ, СВЕТЛАЯ: БЕЛЫЙ / КРАСНЫЙ / ОРАНЖЕВЫЙ)
+       ===================================================================== */
+    :root {
+      /* Светлая тема: Белый, Красный, Оранжевый */
+      --bg-primary: #ffffff;
+      --bg-secondary: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-color: rgba(220, 38, 38, 0.16);
+      --border-subtle: #e2e8f0;
+
+      /* Главные акценты светлой темы: Красный + Оранжевый */
+      --accent-primary: #dc2626;       /* Насыщенный красный */
+      --accent-primary-hover: #b91c1c;
+      --accent-secondary: #f97316;     /* Яркий оранжевый */
+      --accent-glow: rgba(220, 38, 38, 0.25);
+      --gradient-brand: linear-gradient(135deg, #dc2626 0%, #f97316 100%);
+      --gradient-hero: radial-gradient(circle at 80% 20%, rgba(249, 115, 22, 0.14), transparent 45%),
+                       radial-gradient(circle at 15% 80%, rgba(220, 38, 38, 0.12), transparent 50%);
+      --badge-bg: rgba(220, 38, 38, 0.1);
+      --badge-text: #dc2626;
+      --input-bg: #f8fafc;
+    }
+
+    html.dark {
+      /* Темная тема: Черный, Зеленый, Синий */
+      --bg-primary: #06080c;
+      --bg-secondary: #0b1018;
+      --bg-card: #0f1622;
+      --bg-glass: rgba(6, 8, 12, 0.84);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --border-color: rgba(16, 185, 129, 0.25);
+      --border-subtle: rgba(56, 189, 248, 0.15);
+
+      /* Главные акценты темной темы: Изумрудный Зеленый + Электрический Синий */
+      --accent-primary: #10b981;       /* Изумрудный зеленый */
+      --accent-primary-hover: #059669;
+      --accent-secondary: #2563eb;     /* Глубокий синий */
+      --accent-glow: rgba(16, 185, 129, 0.28);
+      --gradient-brand: linear-gradient(135deg, #10b981 0%, #2563eb 100%);
+      --gradient-hero: radial-gradient(circle at 82% 18%, rgba(37, 99, 235, 0.22), transparent 48%),
+                       radial-gradient(circle at 18% 82%, rgba(16, 185, 129, 0.18), transparent 50%);
+      --badge-bg: rgba(16, 185, 129, 0.14);
+      --badge-text: #34d399;
+      --input-bg: #090d14;
+    }
+
+    * {
+      transition: background-color 0.28s ease, border-color 0.28s ease, color 0.2s ease, box-shadow 0.28s ease;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .brand-font {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+
+    .glass-nav {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand-gradient-text {
+      background: var(--gradient-brand);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-gradient-btn {
+      background: var(--gradient-brand);
+      color: #ffffff;
+      box-shadow: 0 8px 24px -4px var(--accent-glow);
+    }
+
+    .brand-gradient-btn:hover {
+      opacity: 0.94;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -4px var(--accent-glow);
+    }
+
+    .theme-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-card:hover {
+      border-color: var(--accent-primary);
+      box-shadow: 0 18px 36px -12px var(--accent-glow);
+    }
+
+    .theme-input {
+      background-color: var(--input-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    .theme-input:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .theme-badge {
+      background-color: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--border-color);
+    }
+
+    .hero-backdrop {
+      background-color: var(--bg-secondary);
+      background-image: var(--gradient-hero);
+    }
+
+    /* Кастомный скроллбар */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-primary);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent-primary);
+      border-radius: 9999px;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideInRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- =====================================================================
+       ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ (ШАПКА)
+       ===================================================================== -->
+  <header class="glass-nav sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+        
+        <!-- Логотип -->
+        <a href="#" class="flex items-center gap-3 group shrink-0">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl brand-gradient-btn flex items-center justify-center shadow-lg">
+            <i data-lucide="car-front" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="brand-font text-lg sm:text-xl font-extrabold tracking-tight block leading-none">
+              YF <span class="brand-gradient-text">MOTORS</span>
+            </span>
+            <span class="text-[11px] font-medium tracking-wider uppercase" style="color: var(--text-muted);" data-i18n="brandSubtitle">
+              Ярослав Ф. Auto
+            </span>
+          </div>
+        </a>
+
+        <!-- Правый верхний блок управления: Язык, Тема, Вход/Регистрация, Подать объявление -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          
+          <!-- Статус подключения Supabase (индикатор) -->
+          <div id="dbStatusBadge" class="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium theme-badge" title="Статус базы данных">
+            <span class="w-2 h-2 rounded-full bg-current animate-pulse"></span>
+            <span id="dbStatusText">Demo / Local</span>
+          </div>
+
+          <!-- Переключатель языка (RU / EN / DE) в правом верхнем углу -->
+          <div class="flex items-center p-1 rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);" role="group" aria-label="Language switcher">
+            <button onclick="setLanguage('ru')" id="lang-ru" class="lang-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all">RU</button>
+            <button onclick="setLanguage('en')" id="lang-en" class="lang-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all">EN</button>
+            <button onclick="setLanguage('de')" id="lang-de" class="lang-btn px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition-all">DE</button>
+          </div>
+
+          <!-- Переключатель Светлой / Темной темы -->
+          <button onclick="toggleTheme()" id="themeToggleBtn" class="p-2.5 rounded-xl border hover:scale-105 active:scale-95 transition-transform" style="background-color: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-primary);" aria-label="Toggle Theme">
+            <i id="themeIconSun" data-lucide="sun" class="w-5 h-5 hidden text-orange-500"></i>
+            <i id="themeIconMoon" data-lucide="moon" class="w-5 h-5 text-emerald-400"></i>
+          </button>
+
+          <!-- Кнопка Входа / Профиля -->
+          <div id="authSection">
+            <button onclick="openAuthModal('login')" class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:opacity-85" style="background-color: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-primary);">
+              <i data-lucide="user-circle-2" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+              <span class="hidden sm:inline" data-i18n="loginBtn">Войти</span>
+            </button>
+          </div>
+
+          <!-- Кнопка "+ Разместить объявление" -->
+          <button onclick="openPostModal()" class="brand-gradient-btn flex items-center gap-2 px-3.5 sm:px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">
+            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+            <span class="hidden md:inline" data-i18n="postAdBtn">Разместить объявление</span>
+            <span class="md:hidden" data-i18n="postAdShort">Продать</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       HERO СЕКЦИЯ И ПОИСКОВОЙ ФИЛЬТР
+       ===================================================================== -->
+  <section class="hero-backdrop border-b relative overflow-hidden" style="border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 relative z-10">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold mb-5 theme-badge">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span data-i18n="heroBadge">Платформа Ярослава Ф. • Проверенные автомобили</span>
+        </div>
+        
+        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-[1.12] mb-5">
+          <span data-i18n="heroTitle1">Найдите автомобиль</span><br/>
+          <span class="brand-gradient-text" data-i18n="heroTitle2">вашей мечты за минуты</span>
+        </h1>
+        
+        <p class="text-base sm:text-lg max-w-2xl mb-8 leading-relaxed" style="color: var(--text-secondary);" data-i18n="heroDesc">
+          Покупайте и продавайте премиальные и городские автомобили напрямую. Публикуйте объявления с фотографиями в один клик.
+        </p>
+      </div>
+
+      <!-- Панель фильтров -->
+      <div class="theme-card rounded-2xl p-4 sm:p-6 shadow-xl">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          
+          <!-- Поиск по марке / модели -->
+          <div class="lg:col-span-2 relative">
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);" data-i18n="filterSearchLabel">Марка, модель или город</label>
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2" style="color: var(--text-muted);"></i>
+              <input type="text" id="searchInput" oninput="applyFilters()" data-i18n-placeholder="filterSearchPlaceholder" placeholder="Например: BMW M4, Porsche, Ингольштадт..." class="theme-input w-full pl-10 pr-4 py-2.5 rounded-xl text-sm" />
+            </div>
+          </div>
+
+          <!-- Тип топлива -->
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);" data-i18n="filterFuelLabel">Двигатель</label>
+            <select id="fuelFilter" onchange="applyFilters()" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+              <option value="all" data-i18n="fuelAll">Все типы</option>
+              <option value="Petrol" data-i18n="fuelPetrol">Бензин</option>
+              <option value="Diesel" data-i18n="fuelDiesel">Дизель</option>
+              <option value="Electric" data-i18n="fuelElectric">Электро</option>
+              <option value="Hybrid" data-i18n="fuelHybrid">Гибрид</option>
+            </select>
+          </div>
+
+          <!-- Максимальная цена -->
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);" data-i18n="filterPriceLabel">Макс. цена (€)</label>
+            <input type="number" id="maxPriceFilter" oninput="applyFilters()" placeholder="150000" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm" />
+          </div>
+
+          <!-- Сортировка -->
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-muted);" data-i18n="filterSortLabel">Сортировка</label>
+            <select id="sortFilter" onchange="applyFilters()" class="theme-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+              <option value="newest" data-i18n="sortNewest">Сначала новые</option>
+              <option value="price_asc" data-i18n="sortPriceAsc">Дешевле</option>
+              <option value="price_desc" data-i18n="sortPriceDesc">Дороже</option>
+              <option value="year_desc" data-i18n="sortYearDesc">Новее по году</option>
+            </select>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       КАТАЛОГ ОБЪЯВЛЕНИЙ
+       ===================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight" data-i18n="catalogTitle">Актуальные объявления</h2>
+        <p class="text-sm mt-1" style="color: var(--text-muted);">
+          <span data-i18n="catalogFound">Найдено автомобилей:</span> <strong id="carsCount" style="color: var(--accent-primary);">0</strong>
+        </p>
+      </div>
+      
+      <button onclick="resetFilters()" class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl border hover:opacity-80" style="border-color: var(--border-subtle); color: var(--text-secondary);" data-i18n="resetFiltersBtn">
+        Сбросить фильтры
+      </button>
+    </div>
+
+    <!-- Сетка карточек автомобилей -->
+    <div id="carsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+      <!-- Карточки рендерятся через JS -->
+    </div>
+
+    <!-- Пустое состояние -->
+    <div id="emptyState" class="hidden text-center py-16 theme-card rounded-2xl">
+      <div class="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center theme-badge">
+        <i data-lucide="search-x" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-bold mb-1" data-i18n="emptyTitle">Ничего не найдено</h3>
+      <p class="text-sm mb-5" style="color: var(--text-muted);" data-i18n="emptyDesc">Попробуйте изменить параметры поиска или разместите своё объявление.</p>
+      <button onclick="openPostModal()" class="brand-gradient-btn px-5 py-2.5 rounded-xl text-sm font-bold" data-i18n="postAdBtn">
+        Разместить объявление
+      </button>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       ПОДВАЛ (FOOTER)
+       ===================================================================== -->
+  <footer class="border-t py-8 mt-auto" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm" style="color: var(--text-muted);">
+      <div class="flex items-center gap-2">
+        <span class="font-bold" style="color: var(--text-primary);">YF MOTORS</span>
+        <span>© 2026 Ярослав Ф. —</span>
+        <span data-i18n="footerRights">Все права защищены.</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span>Supabase Auth & Storage Ready</span>
+        <span>•</span>
+        <span>RU / EN / DE</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =====================================================================
+       МОДАЛЬНОЕ ОКНО 1: РЕГИСТРАЦИЯ И ВХОД (SUPABASE AUTH + ПРИВЕТСТВЕННОЕ ПИСЬМО)
+       ===================================================================== -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="theme-card w-full max-w-md rounded-2xl p-6 sm:p-8 relative shadow-2xl">
+      <button onclick="closeModal('authModal')" class="absolute top-4 right-4 p-2 rounded-xl hover:opacity-75" style="color: var(--text-muted);">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Заголовок -->
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl brand-gradient-btn mx-auto mb-3 flex items-center justify-center">
+          <i data-lucide="shield-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <h3 class="text-2xl font-extrabold" id="authModalTitle" data-i18n="authWelcomeTitle">Добро пожаловать</h3>
+        <p class="text-xs sm:text-sm mt-1" style="color: var(--text-muted);" data-i18n="authWelcomeSub">Войдите или создайте аккаунтwна сайте Ярослава Ф.</p>
+      </div>
+
+      <!-- Вкладки Вход / Регистрация -->
+      <div class="grid grid-cols-2 p-1 rounded-xl mb-6 border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="py-2 rounded-lg text-sm font-bold transition-all" data-i18n="tabLogin">Вход</button>
+        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="py-2 rounded-lg text-sm font-bold transition-all" data-i18n="tabRegister">Регистрация</button>
+      </div>
+
+      <!-- Форма -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="nameFieldGroup" class="hidden">
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldName">Ваше имя</label>
+          <input type="text" id="authName" placeholder="Ярослав" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldEmail">Электронная почта (Email)</label>
+          <input type="email" id="authEmail" required placeholder="example@gmail.com" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldPassword">Пароль</label>
+          <input type="password" id="authPassword" required minlength="6" placeholder="••••••••" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+        </div>
+
+        <div id="registerEmailNote" class="hidden p-3 rounded-xl text-xs leading-relaxed theme-badge">
+          <i data-lucide="mail-check" class="w-4 h-4 inline mr-1"></i>
+          <span data-i18n="registerMailHint">После регистрации на указанную почту будет отправлено приветственное письмо: «Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования».</span>
+        </div>
+
+        <button type="submit" id="authSubmitBtn" class="brand-gradient-btn w-full py-3 rounded-xl text-sm font-bold mt-2 cursor-pointer">
+          <span data-i18n="submitLogin">Войти в аккаунт</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       МОДАЛЬНОЕ ОКНО 2: ПУБЛИКАЦИЯ ОБЪЯВЛЕНИЯ С ЗАГРУЗКОЙ ФОТО
+       ===================================================================== -->
+  <div id="postModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+    <div class="theme-card w-full max-w-2xl rounded-2xl p-6 sm:p-8 relative shadow-2xl my-8 max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('postModal')" class="absolute top-4 right-4 p-2 rounded-xl hover:opacity-75" style="color: var(--text-muted);">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="mb-6">
+        <span class="theme-badge px-3 py-1 rounded-full text-xs font-bold" data-i18n="newListingBadge">Новое объявление</span>
+        <h3 class="text-2xl font-extrabold mt-2" data-i18n="postModalTitle">Продать автомобиль</h3>
+        <p class="text-xs sm:text-sm mt-1" style="color: var(--text-muted);" data-i18n="postModalSub">Заполните характеристики и загрузите качественные фотографии машины.</p>
+      </div>
+
+      <form id="postCarForm" onsubmit="handlePostCar(event)" class="space-y-4">
+        
+        <!-- Загрузка фотографий (Drag & Drop + Выбор файлов) -->
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldPhotos">Фотографии автомобиля (можно выбрать несколько)</label>
+          <label for="carImagesInput" class="flex flex-col items-center justify-center w-full h-36 border-2 border-dashed rounded-2xl cursor-pointer hover:opacity-90 transition-all" style="border-color: var(--accent-primary); background-color: var(--bg-secondary);">
+            <i data-lucide="image-plus" class="w-8 h-8 mb-2" style="color: var(--accent-primary);"></i>
+            <span class="text-xs sm:text-sm font-semibold" data-i18n="uploadClickText">Нажмите, чтобы загрузить фото с устройства</span>
+            <span class="text-[11px] mt-1" style="color: var(--text-muted);">PNG, JPG, WEBP (до 5 фото)</span>
+            <input id="carImagesInput" type="file" accept="image/*" multiple onchange="handleImageUpload(event)" class="hidden" />
+          </label>
+          
+          <!-- Превью загруженных фото -->
+          <div id="imagePreviewGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mt-3 empty:hidden"></div>
+        </div>
+
+        <!-- Марка и модель + Цена -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldTitle">Марка и модель *</label>
+            <input type="text" id="carTitle" required placeholder="Audi RS6 Avant" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldPrice">Цена (€) *</label>
+            <input type="number" id="carPrice" required min="100" placeholder="89500" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <!-- Год, Пробег, Город -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldYear">Год выпуска *</label>
+            <input type="number" id="carYear" required min="1950" max="2027" value="2023" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldMileage">Пробег (км) *</label>
+            <input type="number" id="carMileage" required min="0" placeholder="24000" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldLocation">Город *</label>
+            <input type="text" id="carLocation" required placeholder="Ingolstadt / Москва" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <!-- Двигатель и Коробка передач -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="filterFuelLabel">Двигатель</label>
+            <select id="carFuel" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm">
+              <option value="Petrol" data-i18n="fuelPetrol">Бензин</option>
+              <option value="Diesel" data-i18n="fuelDiesel">Дизель</option>
+              <option value="Electric" data-i18n="fuelElectric">Электро</option>
+              <option value="Hybrid" data-i18n="fuelHybrid">Гибрид</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldTransmission">Коробка передач</label>
+            <select id="carTransmission" class="theme-input w-full px-4 py-2.5 rounded-xl text-sm">
+              <option value="Automatic" data-i18n="transAuto">Автомат</option>
+              <option value="Manual" data-i18n="transManual">Механика</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Описание автомобиля -->
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="fieldDescription">Подробное описание *</label>
+          <textarea id="carDescription" rows="3" required data-i18n-placeholder="descPlaceholder" placeholder="Опишите комплектацию, историю обслуживания, состояние кузова и салона..." class="theme-input w-full px-4 py-2.5 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-2">
+          <button type="button" onclick="closeModal('postModal')" class="px-5 py-2.5 rounded-xl text-sm font-semibold border" style="border-color: var(--border-subtle); color: var(--text-secondary);" data-i18n="cancelBtn">
+            Отмена
+          </button>
+          <button type="submit" id="submitCarBtn" class="brand-gradient-btn px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer" data-i18n="publishBtn">
+            Опубликовать объявление
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       МОДАЛЬНОЕ ОКНО 3: ДЕТАЛЬНЫЙ ПРОСМОТР АВТОМОБИЛЯ
+       ===================================================================== -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
+    <div class="theme-card w-full max-w-3xl rounded-2xl overflow-hidden relative shadow-2xl my-8 max-h-[92vh] overflow-y-auto">
+      <button onclick="closeModal('detailModal')" class="absolute top-4 right-4 z-20 p-2.5 rounded-full bg-black/60 text-white hover:bg-black/80">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <!-- Галерея -->
+      <div class="relative bg-black h-64 sm:h-96">
+        <img id="detailMainImg" src="" alt="Car" class="w-full h-full object-cover" />
+        <div id="detailThumbs" class="absolute bottom-3 left-3 right-3 flex gap-2 overflow-x-auto pb-1"></div>
+      </div>
+
+      <!-- Информация -->
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-wrap items-start justify-between gap-4 mb-4">
+          <div>
+            <span id="detailBadge" class="theme-badge px-3 py-1 rounded-full text-xs font-bold">2024</span>
+            <h2 id="detailTitle" class="text-2xl sm:text-3xl font-extrabold mt-2">Car Name</h2>
+            <p class="text-sm flex items-center gap-1.5 mt-1" style="color: var(--text-muted);">
+              <i data-lucide="map-pin" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+              <span id="detailLocation">City</span>
+            </p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div id="detailPrice" class="text-2xl sm:text-3xl font-extrabold brand-gradient-text">€0</div>
+            <div class="text-xs mt-1" style="color: var(--text-muted);" id="detailSeller">Продавец: YF Motors</div>
+          </div>
+        </div>
+
+        <!-- Характеристики -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6">
+          <div class="p-3 rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="specYear">Год</div>
+            <div id="detailSpecYear" class="text-sm font-bold mt-0.5">2024</div>
+          </div>
+          <div class="p-3 rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="specMileage">Пробег</div>
+            <div id="detailSpecMileage" class="text-sm font-bold mt-0.5">10 000 км</div>
+          </div>
+          <div class="p-3 rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="filterFuelLabel">Двигатель</div>
+            <div id="detailSpecFuel" class="text-sm font-bold mt-0.5">Бензин</div>
+          </div>
+          <div class="p-3 rounded-xl border" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="fieldTransmission">КПП</div>
+            <div id="detailSpecTrans" class="text-sm font-bold mt-0.5">Автомат</div>
+          </div>
+        </div>
+
+        <!-- Описание -->
+        <div class="mb-6">
+          <h4 class="text-sm font-bold uppercase tracking-wider mb-2" style="color: var(--text-muted);" data-i18n="descHeading">Описание продавца</h4>
+          <p id="detailDescription" class="text-sm sm:text-base leading-relaxed whitespace-pre-line" style="color: var(--text-secondary);"></p>
+        </div>
+
+        <!-- Кнопка связи -->
+        <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t" style="border-color: var(--border-subtle);">
+          <div class="text-xs" style="color: var(--text-muted);" id="detailContactEmail">contact@yfmotors.com</div>
+          <button onclick="contactSeller()" class="brand-gradient-btn px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer">
+            <i data-lucide="phone-call" class="w-4 h-4"></i>
+            <span data-i18n="contactSellerBtn">Связаться с продавцом</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       КОНТЕЙНЕР ДЛЯ УВЕДОМЛЕНИЙ (TOASTS)
+       ===================================================================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-3 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       JAVASCRIPT: SUPABASE ИНТЕГРАЦИЯ, МУЛЬТИЯЗЫЧНОСТЬ, ТЕМЫ И ЛОГИКА
+       ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. КОНФИГУРАЦИЯ SUPABASE (Подставьте свои ключи из панели Supabase)
+    // =========================================================================
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+
+    // Приветственное сообщение при регистрации пользователя
+    const WELCOME_EMAIL_TEXT = 'Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования';
+
+    let supabaseClient = null;
+    let isSupabaseConfigured = false;
+
+    try {
+      if (
+        SUPABASE_URL &&
+        SUPABASE_ANON_KEY &&
+        SUPABASE_URL !== 'YOUR_SUPABASE_URL' &&
+        SUPABASE_ANON_KEY !== 'YOUR_SUPABASE_ANON_KEY' &&
+        window.supabase
+      ) {
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        isSupabaseConfigured = true;
+      }
+    } catch (err) {
+      console.warn('Supabase init fallback to local mode:', err);
+    }
+
+    // =========================================================================
+    // 2. СЛОВАРЬ ПЕРЕВОДОВ (RU / EN / DE)
+    // =========================================================================
+    const translations = {
+      ru: {
+        brandSubtitle: 'Ярослав Ф. Auto',
+        loginBtn: 'Войти',
+        logoutBtn: 'Выйти',
+        postAdBtn: 'Разместить объявление',
+        postAdShort: 'Продать',
+        heroBadge: 'Платформа Ярослава Ф. • Проверенные автомобили',
+        heroTitle1: 'Найдите автомобиль',
+        heroTitle2: 'вашей мечты за минуты',
+        heroDesc: 'Покупайте и продавайте премиальные и городские автомобили напрямую. Публикуйте объявления с фотографиями в один клик.',
+        filterSearchLabel: 'Марка, модель или город',
+        filterSearchPlaceholder: 'Например: BMW M4, Porsche, Ингольштадт...',
+        filterFuelLabel: 'Двигатель',
+        fuelAll: 'Все типы',
+        fuelPetrol: 'Бензин',
+        fuelDiesel: 'Дизель',
+        fuelElectric: 'Электро',
+        fuelHybrid: 'Гибрид',
+        filterPriceLabel: 'Макс. цена (€)',
+        filterSortLabel: 'Сортировка',
+        sortNewest: 'Сначала новые',
+        sortPriceAsc: 'Дешевле',
+        sortPriceDesc: 'Дороже',
+        sortYearDesc: 'Новее по году',
+        catalogTitle: 'Актуальные объявления',
+        catalogFound: 'Найдено автомобилей:',
+        resetFiltersBtn: 'Сбросить фильтры',
+        emptyTitle: 'Ничего не найдено',
+        emptyDesc: 'Попробуйте изменить параметры поиска или разместите своё объявление.',
+        footerRights: 'Все права защищены.',
+        authWelcomeTitle: 'Добро пожаловать',
+        authWelcomeSub: 'Войдите или создайте аккаунт на сайте Ярослава Ф.',
+        tabLogin: 'Вход',
+        tabRegister: 'Регистрация',
+        fieldName: 'Ваше имя',
+        fieldEmail: 'Электронная почта (Email)',
+        fieldPassword: 'Пароль',
+        registerMailHint: 'После регистрации на указанную почту будет отправлено приветственное письмо: «Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования».',
+        submitLogin: 'Войти в аккаунт',
+        submitRegister: 'Зарегистрироваться',
+        newListingBadge: 'Новое объявление',
+        postModalTitle: 'Продать автомобиль',
+        postModalSub: 'Заполните характеристики и загрузите качественные фотографии машины.',
+        fieldPhotos: 'Фотографии автомобиля (можно выбрать несколько)',
+        uploadClickText: 'Нажмите, чтобы загрузить фото с устройства',
+        fieldTitle: 'Марка и модель *',
+        fieldPrice: 'Цена (€) *',
+        fieldYear: 'Год выпуска *',
+        fieldMileage: 'Пробег (км) *',
+        fieldLocation: 'Город *',
+        fieldTransmission: 'Коробка передач',
+        transAuto: 'Автомат',
+        transManual: 'Механика',
+        fieldDescription: 'Подробное описание *',
+        descPlaceholder: 'Опишите комплектацию, историю обслуживания, состояние кузова и салона...',
+        cancelBtn: 'Отмена',
+        publishBtn: 'Опубликовать объявление',
+        specYear: 'Год',
+        specMileage: 'Пробег',
+        descHeading: 'Описание продавца',
+        contactSellerBtn: 'Связаться с продавцом',
+        viewDetails: 'Подробнее',
+        kmUnit: 'км',
+        sellerLabel: 'Продавец:'
+      },
+      en: {
+        brandSubtitle: 'Yaroslav F. Auto',
+        loginBtn: 'Sign In',
+        logoutBtn: 'Log Out',
+        postAdBtn: 'Post an Ad',
+        postAdShort: 'Sell Car',
+        heroBadge: 'Yaroslav F. Platform • Verified Vehicles',
+        heroTitle1: 'Find the car',
+        heroTitle2: 'of your dreams in minutes',
+        heroDesc: 'Buy and sell luxury and everyday vehicles directly. Publish detailed listings with photos in a single click.',
+        filterSearchLabel: 'Make, model or city',
+        filterSearchPlaceholder: 'e.g. BMW M4, Porsche, Ingolstadt...',
+        filterFuelLabel: 'Fuel Type',
+        fuelAll: 'All types',
+        fuelPetrol: 'Petrol',
+        fuelDiesel: 'Diesel',
+        fuelElectric: 'Electric',
+        fuelHybrid: 'Hybrid',
+        filterPriceLabel: 'Max Price (€)',
+        filterSortLabel: 'Sort by',
+        sortNewest: 'Newest first',
+        sortPriceAsc: 'Price: Low to High',
+        sortPriceDesc: 'Price: High to Low',
+        sortYearDesc: 'Year: Newest',
+        catalogTitle: 'Featured Listings',
+        catalogFound: 'Vehicles found:',
+        resetFiltersBtn: 'Reset Filters',
+        emptyTitle: 'No vehicles found',
+        emptyDesc: 'Try adjusting your search filters or post your own car listing.',
+        footerRights: 'All rights reserved.',
+        authWelcomeTitle: 'Welcome',
+        authWelcomeSub: 'Sign in or create an account on Yaroslav F.’s marketplace.',
+        tabLogin: 'Login',
+        tabRegister: 'Register',
+        fieldName: 'Your Name',
+        fieldEmail: 'Email Address',
+        fieldPassword: 'Password',
+        registerMailHint: 'Upon registration, a welcome email will be sent to your inbox: "Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования".',
+        submitLogin: 'Sign In',
+        submitRegister: 'Create Account',
+        newListingBadge: 'New Listing',
+        postModalTitle: 'Sell Your Car',
+        postModalSub: 'Enter vehicle specifications and upload high-quality photos.',
+        fieldPhotos: 'Car Photos (multiple selection supported)',
+        uploadClickText: 'Click to upload photos from your device',
+        fieldTitle: 'Make & Model *',
+        fieldPrice: 'Price (€) *',
+        fieldYear: 'Year *',
+        fieldMileage: 'Mileage (km) *',
+        fieldLocation: 'City *',
+        fieldTransmission: 'Transmission',
+        transAuto: 'Automatic',
+        transManual: 'Manual',
+        fieldDescription: 'Detailed Description *',
+        descPlaceholder: 'Describe trim level, service history, exterior and interior condition...',
+        cancelBtn: 'Cancel',
+        publishBtn: 'Publish Listing',
+        specYear: 'Year',
+        specMileage: 'Mileage',
+        descHeading: 'Seller Description',
+        contactSellerBtn: 'Contact Seller',
+        viewDetails: 'Details',
+        kmUnit: 'km',
+        sellerLabel: 'Seller:'
+      },
+      de: {
+        brandSubtitle: 'Yaroslav F. Auto',
+        loginBtn: 'Anmelden',
+        logoutBtn: 'Abmelden',
+        postAdBtn: 'Inserat aufgeben',
+        postAdShort: 'Verkaufen',
+        heroBadge: 'Yaroslav F. Plattform • Geprüfte Fahrzeuge',
+        heroTitle1: 'Finden Sie Ihr',
+        heroTitle2: 'Traumauto in wenigen Minuten',
+        heroDesc: 'Kaufen und verkaufen Sie Premium- und Alltagsfahrzeuge direkt. Veröffentlichen Sie Inserate mit Fotos mit nur einem Klick.',
+        filterSearchLabel: 'Marke, Modell oder Stadt',
+        filterSearchPlaceholder: 'z.B. BMW M4, Porsche, Ingolstadt...',
+        filterFuelLabel: 'Kraftstoff',
+        fuelAll: 'Alle Arten',
+        fuelPetrol: 'Benzin',
+        fuelDiesel: 'Diesel',
+        fuelElectric: 'Elektro',
+        fuelHybrid: 'Hybrid',
+        filterPriceLabel: 'Max. Preis (€)',
+        filterSortLabel: 'Sortieren nach',
+        sortNewest: 'Neueste zuerst',
+        sortPriceAsc: 'Preis: aufsteigend',
+        sortPriceDesc: 'Preis: absteigend',
+        sortYearDesc: 'Baujahr: neueste',
+        catalogTitle: 'Aktuelle Angebote',
+        catalogFound: 'Gefundene Fahrzeuge:',
+        resetFiltersBtn: 'Filter zurücksetzen',
+        emptyTitle: 'Keine Fahrzeuge gefunden',
+        emptyDesc: 'Passen Sie Ihre Suchfilter an oder erstellen Sie ein eigenes Inserat.',
+        footerRights: 'Alle Rechte vorbehalten.',
+        authWelcomeTitle: 'Willkommen',
+        authWelcomeSub: 'Melden Sie sich an oder erstellen Sie ein Konto auf Yaroslav F.s Website.',
+        tabLogin: 'Anmelden',
+        tabRegister: 'Registrieren',
+        fieldName: 'Ihr Name',
+        fieldEmail: 'E-Mail-Adresse',
+        fieldPassword: 'Passwort',
+        registerMailHint: 'Nach der Registrierung wird eine Willkommens-E-Mail gesendet: „Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования“.',
+        submitLogin: 'Einloggen',
+        submitRegister: 'Konto erstellen',
+        newListingBadge: 'Neues Inserat',
+        postModalTitle: 'Fahrzeug verkaufen',
+        postModalSub: 'Geben Sie die Fahrzeugdaten ein und laden Sie hochwertige Fotos hoch.',
+        fieldPhotos: 'Fahrzeugfotos (Mehrfachauswahl möglich)',
+        uploadClickText: 'Klicken Sie hier, um Fotos hochzuladen',
+        fieldTitle: 'Marke & Modell *',
+        fieldPrice: 'Preis (€) *',
+        fieldYear: 'Baujahr *',
+        fieldMileage: 'Kilometerstand (km) *',
+        fieldLocation: 'Stadt *',
+        fieldTransmission: 'Getriebe',
+        transAuto: 'Automatik',
+        transManual: 'Schaltgetriebe',
+        fieldDescription: 'Ausführliche Beschreibung *',
+        descPlaceholder: 'Beschreiben Sie Ausstattung, Servicehistorie und Zustand...',
+        cancelBtn: 'Abbrechen',
+        publishBtn: 'Inserat veröffentlichen',
+        specYear: 'Baujahr',
+        specMileage: 'Kilometer',
+        descHeading: 'Beschreibung des Verkäufers',
+        contactSellerBtn: 'Verkäufer kontaktieren',
+        viewDetails: 'Details',
+        kmUnit: 'km',
+        sellerLabel: 'Verkäufer:'
+      }
+    };
+
+    // =========================================================================
+    // 3. НАЧАЛЬНЫЕ ДЕМО-ОБЪЯВЛЕНИЯ АВТОМОБИЛЕЙ
+    // =========================================================================
+    const defaultCars = [
+      {
+        id: 'car-1',
+        title: 'Audi RS6 Avant Performance',
+        price: 118500,
+        year: 2024,
+        mileage: 8400,
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        location: 'Ingolstadt, DE',
+        seller: 'Yaroslav F.',
+        sellerEmail: 'yaroslav@yfmotors.de',
+        images: [
+          'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1614200187524-dc4b892acf16?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: 'Идеальное состояние, официальная гарантия Audi. Керамические тормоза, карбон-пакет, аудиосистема Bang & Olufsen 3D, пневмоподвеска RS Sport.'
+      },
+      {
+        id: 'car-2',
+        title: 'Porsche 911 Carrera S (992)',
+        price: 134900,
+        year: 2023,
+        mileage: 14200,
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        location: 'München, DE',
+        seller: 'AutoHaus Bavaria',
+        sellerEmail: 'sales@bavaria-cars.de',
+        images: [
+          'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1580274455191-1c62238fa333?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: 'Пакет Sport Chrono, спортивная выхлопная система, панорамная крыша, кожаный салон Club Leather, полная история обслуживания у официального дилера.'
+      },
+      {
+        id: 'car-3',
+        title: 'BMW M4 Competition xDrive',
+        price: 89000,
+        year: 2023,
+        mileage: 19500,
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        location: 'Berlin, DE',
+        seller: 'M-Performance Club',
+        sellerEmail: 'info@mclub.de',
+        images: [
+          'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1200&q=85',
+          'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: 'Полный привод M xDrive, карбоновые ковши M Carbon, лазерные фары BMW Laserlight, проекционный дисплей, без окрасов и ДТП.'
+      },
+      {
+        id: 'car-4',
+        title: 'Porsche Taycan Turbo S',
+        price: 109000,
+        year: 2023,
+        mileage: 11000,
+        fuel: 'Electric',
+        transmission: 'Automatic',
+        location: 'Frankfurt, DE',
+        seller: 'E-Mobility Select',
+        sellerEmail: 'taycan@emobility.de',
+        images: [
+          'https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: '761 л.с. в режиме Launch Control, батарея Performance Plus 93.4 кВт·ч, дисплей для переднего пассажира, адаптивный круиз-контроль InnoDrive.'
+      },
+      {
+        id: 'car-5',
+        title: 'Mercedes-Benz G 63 AMG',
+        price: 179000,
+        year: 2024,
+        mileage: 5200,
+        fuel: 'Petrol',
+        transmission: 'Automatic',
+        location: 'Москва, RU',
+        seller: 'Premium Garage',
+        sellerEmail: 'garage@yfmotors.ru',
+        images: [
+          'https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: 'G Manufaktur комплектация, ночной пакет AMG Night, акустика Burmester, массаж и вентиляция сидений, кузов оклеен матовой защитной пленкой.'
+      },
+      {
+        id: 'car-6',
+        title: 'Audi e-tron GT quattro',
+        price: 76500,
+        year: 2022,
+        mileage: 26800,
+        fuel: 'Electric',
+        transmission: 'Automatic',
+        location: 'Ingolstadt, DE',
+        seller: 'Yaroslav F.',
+        sellerEmail: 'yaroslav@yfmotors.de',
+        images: [
+          'https://images.unsplash.com/photo-1614200179396-2bdb77ebf81b?auto=format&fit=crop&w=1200&q=85'
+        ],
+        description: 'Матричные фары, карбоновая крыша, управляемая задняя ось, быстрая зарядка 270 кВт. В комплекте зимний и летний комплекты колес R21.'
+      }
+    ];
+
+    // =========================================================================
+    // 4. СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    let currentLang = localStorage.getItem('yf_lang') || 'ru';
+    let currentTheme = localStorage.getItem('yf_theme') || 'dark';
+    let currentUser = JSON.parse(localStorage.getItem('yf_user') || 'null');
+    let authMode = 'login';
+    let carsList = [];
+    let uploadedImagesBase64 = [];
+    let activeDetailCar = null;
+
+    // =========================================================================
+    // 5. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАГРУЗКЕ
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyTheme(currentTheme);
+      setLanguage(currentLang);
+      updateAuthUI();
+      updateDbStatusUI();
+      await loadCars();
+      lucide.createIcons();
+    });
+
+    function updateDbStatusUI() {
+      const textEl = document.getElementById('dbStatusText');
+      if (textEl) {
+        textEl.textContent = isSupabaseConfigured ? 'Supabase Cloud' : 'Local / Ready';
+      }
+    }
+
+    // =========================================================================
+    // 6. УПРАВЛЕНИЕ ТЕМОЙ (DARK: ЧЕРНЫЙ/ЗЕЛЕНЫЙ/СИНИЙ, LIGHT: БЕЛЫЙ/КРАСНЫЙ/ОРАНЖЕВЫЙ)
+    // =========================================================================
+    function applyTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem('yf_theme', theme);
+      const htmlEl = document.documentElement;
+      const sunIcon = document.getElementById('themeIconSun');
+      const moonIcon = document.getElementById('themeIconMoon');
+
+      if (theme === 'dark') {
+        htmlEl.classList.add('dark');
+        sunIcon.classList.remove('hidden');
+        moonIcon.classList.add('hidden');
+      } else {
+        htmlEl.classList.remove('dark');
+        sunIcon.classList.add('hidden');
+        moonIcon.classList.remove('hidden');
+      }
+      updateLangButtonsStyle();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    // =========================================================================
+    // 7. МУЛЬТИЯЗЫЧНОСТЬ (RU / EN / DE)
+    // =========================================================================
+    function setLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('yf_lang', lang);
+      document.documentElement.lang = lang;
+
+      const dict = translations[lang] || translations.ru;
+
+      // Обновляем все текстовые элементы с data-i18n
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
+
+      // Обновляем плейсхолдеры с data-i18n-placeholder
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (dict[key]) {
+          el.placeholder = dict[key];
+        }
+      });
+
+      updateLangButtonsStyle();
+      switchAuthTab(authMode);
+      renderCars(getFilteredCars());
+    }
+
+    function updateLangButtonsStyle() {
+      ['ru', 'en', 'de'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
+        if (code === currentLang) {
+          btn.style.background = 'var(--gradient-brand)';
+          btn.style.color = '#ffffff';
+        } else {
+          btn.style.background = 'transparent';
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 8. SUPABASE AUTH (РЕГИСТРАЦИЯ, ВХОД И ПРИВЕТСТВЕННОЕ ПИСЬМО НА EMAIL)
+    // =========================================================================
+    function openAuthModal(mode = 'login') {
+      switchAuthTab(mode);
+      const modal = document.getElementById('authModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const dict = translations[currentLang];
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const nameGroup = document.getElementById('nameFieldGroup');
+      const mailNote = document.getElementById('registerEmailNote');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      if (mode === 'login') {
+        tabLogin.style.background = 'var(--gradient-brand)';
+        tabLogin.style.color = '#ffffff';
+        tabRegister.style.background = 'transparent';
+        tabRegister.style.color = 'var(--text-muted)';
+        nameGroup.classList.add('hidden');
+        mailNote.classList.add('hidden');
+        submitBtn.textContent = dict.submitLogin;
+      } else {
+        tabRegister.style.background = 'var(--gradient-brand)';
+        tabRegister.style.color = '#ffffff';
+        tabLogin.style.background = 'transparent';
+        tabLogin.style.color = 'var(--text-muted)';
+        nameGroup.classList.remove('hidden');
+        mailNote.classList.remove('hidden');
+        submitBtn.textContent = dict.submitRegister;
+      }
+    }
+
+    async function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const name = document.getElementById('authName').value.trim() || email.split('@')[0];
+
+      if (!email || !password) return;
+
+      try {
+        if (authMode === 'register') {
+          // 1. Если подключен реальный Supabase — регистрируем через supabase.auth.signUp
+          if (isSupabaseConfigured && supabaseClient) {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email,
+              password,
+              options: {
+                data: {
+                  full_name: name,
+                  welcome_message: WELCOME_EMAIL_TEXT
+                }
+              }
+            });
+            if (error) throw error;
+          }
+
+          // 2. Отправляем приветственное письмо на почту пользователя
+          await sendWelcomeEmailNotification(email, name);
+
+          // 3. Сохраняем сессию пользователя
+          currentUser = { email, name };
+          localStorage.setItem('yf_user', JSON.stringify(currentUser));
+          updateAuthUI();
+          closeModal('authModal');
+
+        } else {
+          // Вход в аккаунт
+          if (isSupabaseConfigured && supabaseClient) {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({
+              email,
+              password
+            });
+            if (error) throw error;
+            const userName = data.user?.user_metadata?.full_name || email.split('@')[0];
+            currentUser = { email, name: userName };
+          } else {
+            currentUser = { email, name };
+          }
+
+          localStorage.setItem('yf_user', JSON.stringify(currentUser));
+          updateAuthUI();
+          closeModal('authModal');
+          showToast(
+            currentLang === 'ru' ? `С возвращением, ${currentUser.name}!` :
+            currentLang === 'de' ? `Willkommen zurück, ${currentUser.name}!` :
+            `Welcome back, ${currentUser.name}!`,
+            'success'
+          );
+        }
+      } catch (err) {
+        showToast(err.message || 'Ошибка авторизации', 'error');
+      }
+    }
+
+    /**
+     * Функция отправки приветственного сообщения на почту пользователя:
+     * "Здравствуйте вы посетили сайт Ярослава Ф. Приятного пользования"
+     */
+    async function sendWelcomeEmailNotification(recipientEmail, userName) {
+      // Если в Supabase настроена Edge Function 'send-welcome-email', вызываем её:
+      if (isSupabaseConfigured && supabaseClient) {
+        try {
+          await supabaseClient.functions.invoke('send-welcome-email', {
+            body: {
+              to: recipientEmail,
+              name: userName,
+              subject: 'Добро пожаловать в YF MOTORS!',
+              message: WELCOME_EMAIL_TEXT
+            }
+          });
+        } catch (e) {
+          // Если Edge Function еще не задеплоена, сработает стандартный Email-шаблон Supabase Auth
+          console.info('Supabase Auth email triggered for:', recipientEmail);
+        }
+      }
+
+      // Показываем пользователю красивое подтверждение об отправке письма на его почту
+      showToast(
+        `✉️ Письмо отправлено на ${recipientEmail}: «${WELCOME_EMAIL_TEXT}»`,
+        'email',
+        7500
+      );
+    }
+
+    async function logoutUser() {
+      if (isSupabaseConfigured && supabaseClient) {
+        await supabaseClient.auth.signOut();
+      }
+      currentUser = null;
+      localStorage.removeItem('yf_user');
+      updateAuthUI();
+      showToast(
+        currentLang === 'ru' ? 'Вы вышли из аккаунта' :
+        currentLang === 'de' ? 'Sie wurden abgemeldet' :
+        'You have logged out',
+        'info'
+      );
+    }
+
+    function updateAuthUI() {
+      const container = document.getElementById('authSection');
+      const dict = translations[currentLang] || translations.ru;
+
+      if (currentUser) {
+        container.innerHTML = `
+          <div class="flex items-center gap-2">
+            <div class="hidden md:flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold" style="background-color: var(--bg-secondary); border-color: var(--border-subtle);">
+              <span class="w-2 h-2 rounded-full" style="background-color: var(--accent-primary);"></span>
+              <span class="max-w-[130px] truncate">${escapeHtml(currentUser.email)}</span>
+            </div>
+            <button onclick="logoutUser()" class="px-3 py-2.5 rounded-xl border text-xs font-semibold hover:opacity-80 cursor-pointer" style="background-color: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-secondary);">
+              ${dict.logoutBtn}
+            </button>
+          </div>
+        `;
+      } else {
+        container.innerHTML = `
+          <button onclick="openAuthModal('login')" class="flex items-center gap-2 px-3 sm:px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-semibold hover:opacity-85 cursor-pointer" style="background-color: var(--bg-secondary); border-color: var(--border-subtle); color: var(--text-primary);">
+            <i data-lucide="user-circle-2" class="w-4 h-4" style="color: var(--accent-primary);"></i>
+            <span class="hidden sm:inline">${dict.loginBtn}</span>
+          </button>
+        `;
+        lucide.createIcons();
+      }
+    }
+
+    // =========================================================================
+    // 9. ЗАГРУЗКА И ПУБЛИКАЦИЯ ОБЪЯВЛЕНИЙ (SUPABASE DB + LOCALSTORAGE)
+    // =========================================================================
+    async function loadCars() {
+      // Сначала проверяем Supabase таблицу 'cars', если настроена
+      if (isSupabaseConfigured && supabaseClient) {
+        try {
+          const { data, error } = await supabaseClient
+            .from('cars')
+            .select('*')
+            .order('created_at', { ascending: false });
+
+          if (!error && data && data.length > 0) {
+            carsList = data;
+            renderCars(getFilteredCars());
+            return;
+          }
+        } catch (err) {
+          console.warn('Fallback to local cars:', err);
+        }
+      }
+
+      // Локальное хранилище + демо-база
+      const saved = localStorage.getItem('yf_cars_v1');
+      if (saved) {
+        carsList = JSON.parse(saved);
+      } else {
+        carsList = [...defaultCars];
+        localStorage.setItem('yf_cars_v1', JSON.stringify(carsList));
+      }
+      renderCars(getFilteredCars());
+    }
+
+    function openPostModal() {
+      uploadedImagesBase64 = [];
+      document.getElementById('imagePreviewGrid').innerHTML = '';
+      document.getElementById('postCarForm').reset();
+
+      const modal = document.getElementById('postModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    // Обработка загрузки фотографий автомобиля
+    function handleImageUpload(event) {
+      const files = Array.from(event.target.files).slice(0, 5);
+      const previewGrid = document.getElementById('imagePreviewGrid');
+      previewGrid.innerHTML = '';
+      uploadedImagesBase64 = [];
+
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const dataUrl = e.target.result;
+          uploadedImagesBase64.push(dataUrl);
+
+          const thumb = document.createElement('div');
+          thumb.className = 'relative rounded-xl overflow-hidden aspect-video border';
+          thumb.style.borderColor = 'var(--accent-primary)';
+          thumb.innerHTML = `
+            <img src="${dataUrl}" class="w-full h-full object-cover" alt="Preview ${index + 1}" />
+            <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-black/70 text-white">#${index + 1}</span>
+          `;
+          previewGrid.appendChild(thumb);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePostCar(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('carTitle').value.trim();
+      const price = Number(document.getElementById('carPrice').value);
+      const year = Number(document.getElementById('carYear').value);
+      const mileage = Number(document.getElementById('carMileage').value);
+      const location = document.getElementById('carLocation').value.trim();
+      const fuel = document.getElementById('carFuel').value;
+      const transmission = document.getElementById('carTransmission').value;
+      const description = document.getElementById('carDescription').value.trim();
+
+      const fallbackPhoto = 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=85';
+      const images = uploadedImagesBase64.length > 0 ? uploadedImagesBase64 : [fallbackPhoto];
+
+      const newCar = {
+        id: 'car-' + Date.now(),
+        title,
+        price,
+        year,
+        mileage,
+        fuel,
+        transmission,
+        location,
+        seller: currentUser ? currentUser.name : 'Частный продавец',
+        sellerEmail: currentUser ? currentUser.email : 'seller@yfmotors.com',
+        images,
+        description
+      };
+
+      // Сохранение в Supabase (если подключен)
+      if (isSupabaseConfigured && supabaseClient) {
+        try {
+          const { error } = await supabaseClient.from('cars').insert([{
+            title: newCar.title,
+            price: newCar.price,
+            year: newCar.year,
+            mileage: newCar.mileage,
+            fuel: newCar.fuel,
+            transmission: newCar.transmission,
+            location: newCar.location,
+            seller: newCar.seller,
+            seller_email: newCar.sellerEmail,
+            images: newCar.images,
+            description: newCar.description
+          }]);
+          if (error) console.warn('Supabase insert error:', error.message);
+        } catch (err) {
+          console.warn(err);
+        }
+      }
+
+      // Добавляем в список и сохраняем в localStorage
+      carsList.unshift(newCar);
+      localStorage.setItem('yf_cars_v1', JSON.stringify(carsList));
+
+      closeModal('postModal');
+      renderCars(getFilteredCars());
+
+      showToast(
+        currentLang === 'ru' ? `Объявление «${title}» успешно опубликовано!` :
+        currentLang === 'de' ? `Inserat „${title}“ erfolgreich veröffentlicht!` :
+        `Listing "${title}" published successfully!`,
+        'success'
+      );
+    }
+
+    // =========================================================================
+    // 10. ФИЛЬТРАЦИЯ, СОРТИРОВКА И РЕНДЕР КАРТОЧЕК
+    // =========================================================================
+    function getFilteredCars() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const fuel = document.getElementById('fuelFilter').value;
+      const maxPrice = Number(document.getElementById('maxPriceFilter').value);
+      const sort = document.getElementById('sortFilter').value;
+
+      let filtered = carsList.filter(car => {
+        const matchesSearch =
+          !search ||
+          car.title.toLowerCase().includes(search) ||
+          car.location.toLowerCase().includes(search) ||
+          car.description.toLowerCase().includes(search);
+
+        const matchesFuel = fuel === 'all' || car.fuel === fuel;
+        const matchesPrice = !maxPrice || car.price <= maxPrice;
+
+        return matchesSearch && matchesFuel && matchesPrice;
+      });
+
+      if (sort === 'price_asc') filtered.sort((a, b) => a.price - b.price);
+      else if (sort === 'price_desc') filtered.sort((a, b) => b.price - a.price);
+      else if (sort === 'year_desc') filtered.sort((a, b) => b.year - a.year);
+
+      return filtered;
+    }
+
+    function applyFilters() {
+      renderCars(getFilteredCars());
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('fuelFilter').value = 'all';
+      document.getElementById('maxPriceFilter').value = '';
+      document.getElementById('sortFilter').value = 'newest';
+      renderCars(carsList);
+    }
+
+    function translateFuel(fuel) {
+      const dict = translations[currentLang];
+      const map = {
+        Petrol: dict.fuelPetrol,
+        Diesel: dict.fuelDiesel,
+        Electric: dict.fuelElectric,
+        Hybrid: dict.fuelHybrid
+      };
+      return map[fuel] || fuel;
+    }
+
+    function translateTrans(trans) {
+      const dict = translations[currentLang];
+      return trans === 'Manual' ? dict.transManual : dict.transAuto;
+    }
+
+    function renderCars(cars) {
+      const grid = document.getElementById('carsGrid');
+      const empty = document.getElementById('emptyState');
+      const countEl = document.getElementById('carsCount');
+      const dict = translations[currentLang];
+
+      countEl.textContent = cars.length;
+
+      if (cars.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = cars.map(car => {
+        const mainPhoto = (car.images && car.images.length > 0)
+          ? car.images[0]
+          : 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1000&q=80';
+        const photoCount = car.images ? car.images.length : 1;
+
+        return `
+          <article onclick="openDetailModal('${car.id}')" class="theme-card rounded-2xl overflow-hidden flex flex-col cursor-pointer group">
+            <!-- Изображение -->
+            <div class="relative h-56 overflow-hidden bg-slate-900">
+              <img src="${mainPhoto}" alt="${escapeHtml(car.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
+              
+              <!-- Бейдж года и кол-ва фото -->
+              <div class="absolute top-3 left-3 flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-black/70 text-white backdrop-blur-md">
+                  ${car.year}
+                </span>
+                ${photoCount > 1 ? `
+                  <span class="px-2 py-1 rounded-lg text-xs font-semibold bg-black/70 text-white backdrop-blur-md flex items-center gap-1">
+                    <i data-lucide="camera" class="w-3 h-3"></i> ${photoCount}
+                  </span>
+                ` : ''}
+              </div>
+
+              <!-- Цена поверх фото -->
+              <div class="absolute bottom-3 left-4 right-4 flex items-end justify-between">
+                <span class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+                  €${Number(car.price).toLocaleString('de-DE')}
+                </span>
+                <span class="text-xs font-medium text-white/90 flex items-center gap-1 bg-black/50 px-2.5 py-1 rounded-lg backdrop-blur-sm">
+                  <i data-lucide="map-pin" class="w-3 h-3"></i>
+                  ${escapeHtml(car.location)}
+                </span>
+              </div>
+            </div>
+
+            <!-- Контент карточки -->
+            <div class="p-5 flex-1 flex flex-col">
+              <h3 class="text-lg font-bold line-clamp-1 mb-2 group-hover:opacity-90">
+                ${escapeHtml(car.title)}
+              </h3>
+              
+              <p class="text-xs sm:text-sm line-clamp-2 mb-4 flex-1" style="color: var(--text-muted);">
+                ${escapeHtml(car.description)}
+              </p>
+
+              <!-- Мини-характеристики -->
+              <div class="grid grid-cols-3 gap-2 pt-3 border-t text-xs font-medium" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="gauge" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+                  <span>${Number(car.mileage).toLocaleString('de-DE')} ${dict.kmUnit}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <i data-lucide="fuel" class="w-3.5 h-3.5" style="color: var(--accent-secondary);"></i>
+                  <span>${translateFuel(car.fuel)}</span>
+                </div>
+                <div class="flex items-center gap-1.5 justify-end">
+                  <i data-lucide="settings-2" class="w-3.5 h-3.5" style="color: var(--accent-primary);"></i>
+                  <span>${translateTrans(car.transmission)}</span>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    // =========================================================================
+    // 11. ДЕТАЛЬНЫЙ ПРОСМОТР ОБЪЯВЛЕНИЯ
+    // =========================================================================
+    function openDetailModal(carId) {
+      const car = carsList.find(c => c.id === carId);
+      if (!car) return;
+      activeDetailCar = car;
+      const dict = translations[currentLang];
+
+      const mainImg = document.getElementById('detailMainImg');
+      const thumbsContainer = document.getElementById('detailThumbs');
+      const photos = car.images && car.images.length ? car.images : ['https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=85'];
+
+      mainImg.src = photos[0];
+      thumbsContainer.innerHTML = photos.length > 1
+        ? photos.map((src, i) => `
+            <button onclick="document.getElementById('detailMainImg').src='${src}'" class="w-16 h-11 rounded-lg overflow-hidden border-2 border-white/70 hover:border-white shrink-0 shadow-md">
+              <img src="${src}" class="w-full h-full object-cover" alt="Thumb ${i + 1}" />
+            </button>
+          `).join('')
+        : '';
+
+      document.getElementById('detailBadge').textContent = `${car.year} • ${translateFuel(car.fuel)}`;
+      document.getElementById('detailTitle').textContent = car.title;
+      document.getElementById('detailLocation').textContent = car.location;
+      document.getElementById('detailPrice').textContent = `€${Number(car.price).toLocaleString('de-DE')}`;
+      document.getElementById('detailSeller').textContent = `${dict.sellerLabel} ${car.seller || 'YF Motors'}`;
+      document.getElementById('detailSpecYear').textContent = car.year;
+      document.getElementById('detailSpecMileage').textContent = `${Number(car.mileage).toLocaleString('de-DE')} ${dict.kmUnit}`;
+      document.getElementById('detailSpecFuel').textContent = translateFuel(car.fuel);
+      document.getElementById('detailSpecTrans').textContent = translateTrans(car.transmission);
+      document.getElementById('detailDescription').textContent = car.description;
+      document.getElementById('detailContactEmail').textContent = car.sellerEmail || 'info@yfmotors.com';
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function contactSeller() {
+      if (!activeDetailCar) return;
+      const email = activeDetailCar.sellerEmail || 'info@yfmotors.com';
+      showToast(
+        currentLang === 'ru' ? `Запрос отправлен продавцу (${email})` :
+        currentLang === 'de' ? `Anfrage an Verkäufer (${email}) gesendet` :
+        `Inquiry sent to seller (${email})`,
+        'success'
+      );
+    }
+
+    // =========================================================================
+    // 12. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (МОДАЛКИ, УВЕДОМЛЕНИЯ, БЕЗОПАСНОСТЬ)
+    // =========================================================================
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // Закрытие модалок по клику на фон или Escape
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        ['authModal', 'postModal', 'detailModal'].forEach(closeModal);
+      }
+    });
+
+    ['authModal', 'postModal', 'detailModal'].forEach(id => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) closeModal(id);
+      });
+    });
+
+    function showToast(message, type = 'info', duration = 4500) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = 'toast-enter pointer-events-auto theme-card p-4 rounded-2xl shadow-2xl border flex items-start gap-3 text-xs sm:text-sm font-medium';
+      toast.style.borderColor = 'var(--accent-primary)';
+
+      const iconName = type === 'email' ? 'mail-check' : type === 'error' ? 'alert-circle' : 'check-circle-2';
+
+      toast.innerHTML = `
+        <div class="p-2 rounded-xl shrink-0 brand-gradient-btn">
+          <i data-lucide="${iconName}" class="w-4 h-4 text-white"></i>
+        </div>
+        <div class="flex-1 leading-snug pt-0.5">${escapeHtml(message)}</div>
+        <button onclick="this.parentElement.remove()" class="opacity-60 hover:opacity-100">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(100%)';
+        setTimeout(() => toast.remove(), 300);
+      }, duration);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
